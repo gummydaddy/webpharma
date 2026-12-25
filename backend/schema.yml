@@ -1,0 +1,3384 @@
+openapi: 3.0.3
+info:
+  title: WebPharma API
+  version: 1.0.0
+  description: India-wide Pharmacy SaaS & Medicine Intelligence Platform API
+paths:
+  /api/v1/admin/audit-logs/:
+    get:
+      operationId: v1_admin_audit_logs_list
+      parameters:
+      - in: query
+        name: action
+        schema:
+          type: string
+      - in: query
+        name: entity_type
+        schema:
+          type: string
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: pharmacy
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAuditLogList'
+          description: ''
+  /api/v1/admin/compliance/{id}/reject/:
+    post:
+      operationId: v1_admin_compliance_reject_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/admin/compliance/{id}/verify/:
+    post:
+      operationId: v1_admin_compliance_verify_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/admin/compliance/queue/:
+    get:
+      operationId: v1_admin_compliance_queue_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPharmacyDocumentList'
+          description: ''
+  /api/v1/admin/pharmacies/:
+    get:
+      operationId: v1_admin_pharmacies_list
+      parameters:
+      - in: query
+        name: is_public
+        schema:
+          type: boolean
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: state_code
+        schema:
+          type: string
+      - in: query
+        name: verification_status
+        schema:
+          type: string
+          enum:
+          - draft
+          - pending
+          - rejected
+          - suspended
+          - verified
+        description: |-
+          * `draft` - Draft
+          * `pending` - Pending Verification
+          * `verified` - Verified
+          * `rejected` - Rejected
+          * `suspended` - Suspended
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPharmacyList'
+          description: ''
+  /api/v1/admin/pharmacies/{id}/suspend/:
+    post:
+      operationId: v1_admin_pharmacies_suspend_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/admin/subscriptions/:
+    get:
+      operationId: v1_admin_subscriptions_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPharmacySubscriptionList'
+          description: ''
+  /api/v1/auth/login/:
+    post:
+      operationId: v1_auth_login_create
+      description: |-
+        Takes a set of user credentials and returns an access and refresh JSON web
+        token pair to prove the authentication of those credentials.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPair'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPair'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPair'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenObtainPair'
+          description: ''
+  /api/v1/auth/logout/:
+    post:
+      operationId: v1_auth_logout_create
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/auth/me/:
+    get:
+      operationId: v1_auth_me_retrieve
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+    put:
+      operationId: v1_auth_me_update
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/User'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/User'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/User'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+    patch:
+      operationId: v1_auth_me_partial_update
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedUser'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedUser'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedUser'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+  /api/v1/auth/register/:
+    post:
+      operationId: v1_auth_register_create
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/auth/send-otp/:
+    post:
+      operationId: v1_auth_send_otp_create
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/auth/token/refresh/:
+    post:
+      operationId: v1_auth_token_refresh_create
+      description: |-
+        Takes a refresh type JSON web token and returns an access type JSON web
+        token if the refresh token is valid.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenRefresh'
+          description: ''
+  /api/v1/auth/verify-otp/:
+    post:
+      operationId: v1_auth_verify_otp_create
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/catalogue/submissions/:
+    get:
+      operationId: v1_catalogue_submissions_list
+      description: Strictly scopes DRF querysets to the authenticated user's pharmacy.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCatalogueSubmissionList'
+          description: ''
+    post:
+      operationId: v1_catalogue_submissions_create
+      description: Strictly scopes DRF querysets to the authenticated user's pharmacy.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CatalogueSubmission'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CatalogueSubmission'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CatalogueSubmission'
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogueSubmission'
+          description: ''
+  /api/v1/catalogue/submissions/{id}/:
+    get:
+      operationId: v1_catalogue_submissions_retrieve
+      description: Strictly scopes DRF querysets to the authenticated user's pharmacy.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogueSubmission'
+          description: ''
+  /api/v1/compliance/documents/:
+    get:
+      operationId: v1_compliance_documents_list
+      description: Never gated by HasActiveSubscription so pharmacies always retain
+        access to legal docs.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPharmacyDocumentList'
+          description: ''
+    post:
+      operationId: v1_compliance_documents_create
+      description: Never gated by HasActiveSubscription so pharmacies always retain
+        access to legal docs.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PharmacyDocument'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PharmacyDocument'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PharmacyDocument'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PharmacyDocument'
+          description: ''
+  /api/v1/compliance/documents/{id}/:
+    get:
+      operationId: v1_compliance_documents_retrieve
+      description: Strictly scopes DRF querysets to the authenticated user's pharmacy.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PharmacyDocument'
+          description: ''
+    put:
+      operationId: v1_compliance_documents_update
+      description: Strictly scopes DRF querysets to the authenticated user's pharmacy.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PharmacyDocument'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PharmacyDocument'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PharmacyDocument'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PharmacyDocument'
+          description: ''
+    patch:
+      operationId: v1_compliance_documents_partial_update
+      description: Strictly scopes DRF querysets to the authenticated user's pharmacy.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPharmacyDocument'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPharmacyDocument'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPharmacyDocument'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PharmacyDocument'
+          description: ''
+    delete:
+      operationId: v1_compliance_documents_destroy
+      description: Strictly scopes DRF querysets to the authenticated user's pharmacy.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/compliance/pharmacists/:
+    get:
+      operationId: v1_compliance_pharmacists_list
+      description: Strictly scopes DRF querysets to the authenticated user's pharmacy.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedRegisteredPharmacistList'
+          description: ''
+    post:
+      operationId: v1_compliance_pharmacists_create
+      description: Strictly scopes DRF querysets to the authenticated user's pharmacy.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisteredPharmacist'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RegisteredPharmacist'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RegisteredPharmacist'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegisteredPharmacist'
+          description: ''
+  /api/v1/compliance/requirements/:
+    get:
+      operationId: v1_compliance_requirements_list
+      description: Returns active central + state-specific compliance requirements
+        for the user's pharmacy.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedComplianceRequirementList'
+          description: ''
+  /api/v1/compliance/status/:
+    get:
+      operationId: v1_compliance_status_retrieve
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/inventory/:
+    get:
+      operationId: v1_inventory_list
+      description: Strictly scopes DRF querysets to the authenticated user's pharmacy.
+      parameters:
+      - in: query
+        name: allow_public_display
+        schema:
+          type: boolean
+      - in: query
+        name: is_active
+        schema:
+          type: boolean
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPharmacyInventoryList'
+          description: ''
+    post:
+      operationId: v1_inventory_create
+      description: Strictly scopes DRF querysets to the authenticated user's pharmacy.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PharmacyInventory'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PharmacyInventory'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PharmacyInventory'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PharmacyInventory'
+          description: ''
+  /api/v1/inventory/{id}/:
+    get:
+      operationId: v1_inventory_retrieve
+      description: Strictly scopes DRF querysets to the authenticated user's pharmacy.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PharmacyInventory'
+          description: ''
+    put:
+      operationId: v1_inventory_update
+      description: Strictly scopes DRF querysets to the authenticated user's pharmacy.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PharmacyInventory'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PharmacyInventory'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PharmacyInventory'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PharmacyInventory'
+          description: ''
+    patch:
+      operationId: v1_inventory_partial_update
+      description: Strictly scopes DRF querysets to the authenticated user's pharmacy.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPharmacyInventory'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPharmacyInventory'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPharmacyInventory'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PharmacyInventory'
+          description: ''
+    delete:
+      operationId: v1_inventory_destroy
+      description: Strictly scopes DRF querysets to the authenticated user's pharmacy.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/inventory/{id}/batches/:
+    get:
+      operationId: v1_inventory_batches_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+    post:
+      operationId: v1_inventory_batches_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/inventory/{id}/price/:
+    patch:
+      operationId: v1_inventory_price_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/inventory/batches/{id}/adjust/:
+    post:
+      operationId: v1_inventory_batches_adjust_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/inventory/expiring/:
+    get:
+      operationId: v1_inventory_expiring_retrieve
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/inventory/export/:
+    get:
+      operationId: v1_inventory_export_retrieve
+      description: Data export is intentionally NOT blocked by expired subscriptions.
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/inventory/low-stock/:
+    get:
+      operationId: v1_inventory_low_stock_retrieve
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/inventory/movements/:
+    get:
+      operationId: v1_inventory_movements_list
+      description: Strictly scopes DRF querysets to the authenticated user's pharmacy.
+      parameters:
+      - in: query
+        name: batch
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: movement_type
+        schema:
+          type: string
+          enum:
+          - adjustment_in
+          - adjustment_out
+          - damage
+          - expiry
+          - purchase
+          - return
+          - sale
+          - transfer
+        description: |-
+          * `purchase` - Purchase
+          * `sale` - Sale
+          * `adjustment_in` - Adjustment In
+          * `adjustment_out` - Adjustment Out
+          * `return` - Return
+          * `damage` - Damaged
+          * `expiry` - Expired
+          * `transfer` - Transfer
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedStockMovementList'
+          description: ''
+  /api/v1/manufacturers/:
+    get:
+      operationId: v1_manufacturers_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedManufacturerList'
+          description: ''
+  /api/v1/medicines/:
+    get:
+      operationId: v1_medicines_list
+      description: Read-only shared catalogue browse endpoint (no PATCH exposed to
+        pharmacies).
+      parameters:
+      - in: query
+        name: catalogue_status
+        schema:
+          type: string
+          enum:
+          - archived
+          - pending_review
+          - processing
+          - rejected
+          - verified
+        description: |-
+          * `processing` - Processing
+          * `pending_review` - Pending Review
+          * `verified` - Verified
+          * `rejected` - Rejected
+          * `archived` - Archived
+      - in: query
+        name: category
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: dosage_form
+        schema:
+          type: string
+      - in: query
+        name: manufacturer
+        schema:
+          type: string
+          format: uuid
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedMedicineList'
+          description: ''
+  /api/v1/medicines/{id}/:
+    get:
+      operationId: v1_medicines_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Medicine'
+          description: ''
+  /api/v1/medicines/{id}/variants/:
+    get:
+      operationId: v1_medicines_variants_list
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedMedicineVariantList'
+          description: ''
+  /api/v1/medicines/barcode/{code}/:
+    get:
+      operationId: v1_medicines_barcode_retrieve
+      parameters:
+      - in: path
+        name: code
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/medicines/categories/:
+    get:
+      operationId: v1_medicines_categories_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedMedicineCategoryList'
+          description: ''
+  /api/v1/medicines/search/:
+    get:
+      operationId: v1_medicines_search_list
+      description: Search medicines by brand, generic name, dosage form, strength,
+        or barcode.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedMedicineList'
+          description: ''
+  /api/v1/pharmacies/me/:
+    get:
+      operationId: v1_pharmacies_me_retrieve
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pharmacy'
+          description: ''
+    put:
+      operationId: v1_pharmacies_me_update
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Pharmacy'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Pharmacy'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Pharmacy'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pharmacy'
+          description: ''
+    patch:
+      operationId: v1_pharmacies_me_partial_update
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPharmacy'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPharmacy'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPharmacy'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pharmacy'
+          description: ''
+  /api/v1/pharmacies/me/completion/:
+    get:
+      operationId: v1_pharmacies_me_completion_retrieve
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/pharmacies/me/hours/:
+    get:
+      operationId: v1_pharmacies_me_hours_retrieve
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+    put:
+      operationId: v1_pharmacies_me_hours_update
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/pharmacies/me/location/:
+    put:
+      operationId: v1_pharmacies_me_location_update
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/pharmacies/me/staff/:
+    get:
+      operationId: v1_pharmacies_me_staff_list
+      description: Strictly scopes DRF querysets to the authenticated user's pharmacy.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPharmacyStaffList'
+          description: ''
+    post:
+      operationId: v1_pharmacies_me_staff_create
+      description: Strictly scopes DRF querysets to the authenticated user's pharmacy.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PharmacyStaff'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PharmacyStaff'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PharmacyStaff'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PharmacyStaff'
+          description: ''
+  /api/v1/public/stores/{slug}/:
+    get:
+      operationId: v1_public_stores_retrieve
+      description: Public pharmacy storefront — never exposes purchase price or private
+        legal documents.
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/public/stores/{slug}/medicines/:
+    get:
+      operationId: v1_public_stores_medicines_retrieve
+      description: Publicly visible medicines for a pharmacy (excludes purchase_price
+        and internal stock data).
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/public/stores/{slug}/qr/:
+    get:
+      operationId: v1_public_stores_qr_retrieve
+      description: Generates an SVG QR code pointing to the pharmacy's public store
+        URL.
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/subscriptions/cancel/:
+    post:
+      operationId: v1_subscriptions_cancel_create
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/subscriptions/checkout/:
+    post:
+      operationId: v1_subscriptions_checkout_create
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/subscriptions/current/:
+    get:
+      operationId: v1_subscriptions_current_retrieve
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/subscriptions/payments/:
+    get:
+      operationId: v1_subscriptions_payments_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedSubscriptionPaymentList'
+          description: ''
+  /api/v1/subscriptions/plans/:
+    get:
+      operationId: v1_subscriptions_plans_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedSubscriptionPlanList'
+          description: ''
+  /api/v1/taxation/calculate/:
+    post:
+      operationId: v1_taxation_calculate_create
+      description: Calculates GST server-side using effective-dated central TaxCategory
+        (never trusts client rate).
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/taxation/categories/:
+    get:
+      operationId: v1_taxation_categories_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedTaxCategoryList'
+          description: ''
+  /api/v1/taxation/hsn/{code}/:
+    get:
+      operationId: v1_taxation_hsn_list
+      parameters:
+      - in: path
+        name: code
+        schema:
+          type: string
+        required: true
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedTaxCategoryList'
+          description: ''
+  /api/v1/taxation/profile/:
+    get:
+      operationId: v1_taxation_profile_retrieve
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+    put:
+      operationId: v1_taxation_profile_update
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/webhooks/payment-provider/:
+    post:
+      operationId: v1_webhooks_payment_provider_create
+      description: Receives signed payment-provider webhooks and processes them idempotently.
+      tags:
+      - v1
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+components:
+  schemas:
+    AuditLog:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        actor_email:
+          type: string
+          format: email
+          readOnly: true
+        pharmacy:
+          type: string
+          format: uuid
+          nullable: true
+        action:
+          type: string
+          maxLength: 100
+        entity_type:
+          type: string
+          maxLength: 100
+        entity_id:
+          type: string
+          maxLength: 64
+        previous_state:
+          nullable: true
+        new_state:
+          nullable: true
+        ip_address:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - action
+      - actor_email
+      - created_at
+      - entity_id
+      - entity_type
+      - id
+    BillingCycleEnum:
+      enum:
+      - monthly
+      - annual
+      type: string
+      description: |-
+        * `monthly` - Monthly
+        * `annual` - Annual
+    BusinessTypeEnum:
+      enum:
+      - retail
+      - wholesale
+      - retail_wholesale
+      - hospital
+      type: string
+      description: |-
+        * `retail` - Retail Pharmacy
+        * `wholesale` - Wholesale Pharmacy
+        * `retail_wholesale` - Retail & Wholesale
+        * `hospital` - Hospital Pharmacy
+    CatalogueStatusEnum:
+      enum:
+      - processing
+      - pending_review
+      - verified
+      - rejected
+      - archived
+      type: string
+      description: |-
+        * `processing` - Processing
+        * `pending_review` - Pending Review
+        * `verified` - Verified
+        * `rejected` - Rejected
+        * `archived` - Archived
+    CatalogueSubmission:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        source_type:
+          type: string
+          maxLength: 30
+        raw_data: {}
+        normalized_data:
+          readOnly: true
+        possible_duplicates:
+          readOnly: true
+        medicine:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/CatalogueSubmissionStatusEnum'
+          readOnly: true
+        confidence_score:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,1}(?:\.\d{0,4})?$
+          readOnly: true
+          nullable: true
+        processing_error:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        processed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - confidence_score
+      - created_at
+      - id
+      - medicine
+      - normalized_data
+      - possible_duplicates
+      - processed_at
+      - processing_error
+      - status
+    CatalogueSubmissionStatusEnum:
+      enum:
+      - received
+      - processing
+      - duplicate_check
+      - pending_review
+      - approved
+      - rejected
+      - failed
+      type: string
+      description: |-
+        * `received` - Received
+        * `processing` - Processing
+        * `duplicate_check` - Duplicate Check
+        * `pending_review` - Pending Review
+        * `approved` - Approved
+        * `rejected` - Rejected
+        * `failed` - Failed
+    ComplianceRequirement:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        jurisdiction_level:
+          $ref: '#/components/schemas/JurisdictionLevelEnum'
+        state_code:
+          type: string
+          maxLength: 2
+        business_type:
+          type: string
+          maxLength: 40
+        document_type:
+          $ref: '#/components/schemas/DocumentTypeEnum'
+        is_mandatory:
+          type: boolean
+        requires_expiry:
+          type: boolean
+        public_visibility:
+          type: boolean
+        effective_from:
+          type: string
+          format: date
+        effective_until:
+          type: string
+          format: date
+          nullable: true
+        rule_reference:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        notes:
+          type: string
+      required:
+      - document_type
+      - effective_from
+      - id
+    DocumentTypeEnum:
+      enum:
+      - retail_drug_license
+      - wholesale_drug_license
+      - gst_certificate
+      - pan
+      - pharmacist_registration
+      - shop_establishment
+      - identity_proof
+      - other
+      type: string
+      description: |-
+        * `retail_drug_license` - Retail Drug Licence
+        * `wholesale_drug_license` - Wholesale Drug Licence
+        * `gst_certificate` - GST Certificate
+        * `pan` - PAN
+        * `pharmacist_registration` - Pharmacist Registration
+        * `shop_establishment` - Shop Establishment
+        * `identity_proof` - Identity Proof
+        * `other` - Other
+    JurisdictionLevelEnum:
+      enum:
+      - central
+      - state
+      - licence_category
+      type: string
+      description: |-
+        * `central` - Central
+        * `state` - State
+        * `licence_category` - Licence Category
+    Manufacturer:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 255
+        country:
+          type: string
+          maxLength: 100
+        website:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+      required:
+      - id
+      - name
+    Medicine:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        brand_name:
+          type: string
+          maxLength: 255
+        generic_name:
+          type: string
+          maxLength: 255
+        description:
+          type: string
+        manufacturer:
+          type: string
+          format: uuid
+          nullable: true
+        manufacturer_name:
+          type: string
+          readOnly: true
+        dosage_form:
+          type: string
+          maxLength: 100
+        composition: {}
+        category:
+          type: string
+          format: uuid
+        category_name:
+          type: string
+          readOnly: true
+        primary_image:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        prescription_classification:
+          type: string
+          maxLength: 30
+        catalogue_status:
+          $ref: '#/components/schemas/CatalogueStatusEnum'
+        variants:
+          type: array
+          items:
+            $ref: '#/components/schemas/MedicineVariant'
+          readOnly: true
+      required:
+      - category
+      - category_name
+      - dosage_form
+      - generic_name
+      - id
+      - manufacturer_name
+      - variants
+    MedicineCategory:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 150
+        slug:
+          type: string
+          maxLength: 160
+          pattern: ^[-a-zA-Z0-9_]+$
+        parent:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - id
+      - name
+      - slug
+    MedicineVariant:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        medicine:
+          type: string
+          format: uuid
+        variant_name:
+          type: string
+          maxLength: 255
+        strength:
+          type: string
+          maxLength: 100
+        dosage_form:
+          type: string
+          maxLength: 100
+        route:
+          type: string
+          maxLength: 50
+        pack_size:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,9}(?:\.\d{0,3})?$
+          nullable: true
+        pack_unit:
+          type: string
+          maxLength: 30
+        barcode:
+          type: string
+          maxLength: 100
+        hsn_code:
+          type: string
+          maxLength: 10
+        is_active:
+          type: boolean
+      required:
+      - dosage_form
+      - id
+      - medicine
+      - strength
+      - variant_name
+    MovementTypeEnum:
+      enum:
+      - purchase
+      - sale
+      - adjustment_in
+      - adjustment_out
+      - return
+      - damage
+      - expiry
+      - transfer
+      type: string
+      description: |-
+        * `purchase` - Purchase
+        * `sale` - Sale
+        * `adjustment_in` - Adjustment In
+        * `adjustment_out` - Adjustment Out
+        * `return` - Return
+        * `damage` - Damaged
+        * `expiry` - Expired
+        * `transfer` - Transfer
+    PaginatedAuditLogList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuditLog'
+    PaginatedCatalogueSubmissionList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/CatalogueSubmission'
+    PaginatedComplianceRequirementList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ComplianceRequirement'
+    PaginatedManufacturerList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Manufacturer'
+    PaginatedMedicineCategoryList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/MedicineCategory'
+    PaginatedMedicineList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Medicine'
+    PaginatedMedicineVariantList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/MedicineVariant'
+    PaginatedPharmacyDocumentList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PharmacyDocument'
+    PaginatedPharmacyInventoryList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PharmacyInventory'
+    PaginatedPharmacyList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Pharmacy'
+    PaginatedPharmacyStaffList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PharmacyStaff'
+    PaginatedPharmacySubscriptionList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PharmacySubscription'
+    PaginatedRegisteredPharmacistList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/RegisteredPharmacist'
+    PaginatedStockMovementList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockMovement'
+    PaginatedSubscriptionPaymentList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/SubscriptionPayment'
+    PaginatedSubscriptionPlanList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/SubscriptionPlan'
+    PaginatedTaxCategoryList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/TaxCategory'
+    PatchedPharmacy:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        pharmacy_name:
+          type: string
+          maxLength: 255
+        slug:
+          type: string
+          readOnly: true
+          pattern: ^[-a-zA-Z0-9_]+$
+        description:
+          type: string
+        logo:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        cover_image:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        business_type:
+          $ref: '#/components/schemas/BusinessTypeEnum'
+        contact_number:
+          type: string
+          maxLength: 15
+        whatsapp_number:
+          type: string
+          maxLength: 15
+        email:
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        address_line_1:
+          type: string
+          maxLength: 255
+        address_line_2:
+          type: string
+          maxLength: 255
+        city:
+          type: string
+          maxLength: 100
+        district:
+          type: string
+          maxLength: 100
+        state_code:
+          type: string
+          maxLength: 2
+        pincode:
+          type: string
+          maxLength: 6
+        latitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
+          nullable: true
+        longitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
+          nullable: true
+        verification_status:
+          allOf:
+          - $ref: '#/components/schemas/PharmacyVerificationStatusEnum'
+          readOnly: true
+        is_public:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PatchedPharmacyDocument:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        document_type:
+          $ref: '#/components/schemas/DocumentTypeEnum'
+        document_number:
+          type: string
+          maxLength: 100
+        issuing_authority:
+          type: string
+          maxLength: 255
+        issue_date:
+          type: string
+          format: date
+          nullable: true
+        expiry_date:
+          type: string
+          format: date
+          nullable: true
+        file_key:
+          type: string
+          maxLength: 500
+        verification_status:
+          allOf:
+          - $ref: '#/components/schemas/VerificationStatus3c8Enum'
+          readOnly: true
+        rejection_reason:
+          type: string
+          readOnly: true
+        verified_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PatchedPharmacyInventory:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        medicine_variant:
+          type: string
+          format: uuid
+        variant:
+          allOf:
+          - $ref: '#/components/schemas/MedicineVariant'
+          readOnly: true
+        mrp:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        selling_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        purchase_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          nullable: true
+        discount_percentage:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        tax_category:
+          type: string
+          format: uuid
+        low_stock_threshold:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        is_active:
+          type: boolean
+        allow_public_display:
+          type: boolean
+        available_stock:
+          type: integer
+          readOnly: true
+        last_stock_updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PatchedUser:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        phone:
+          type: string
+          maxLength: 15
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        email_verified:
+          type: boolean
+          readOnly: true
+        phone_verified:
+          type: boolean
+          readOnly: true
+        is_platform_admin:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+    Pharmacy:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        pharmacy_name:
+          type: string
+          maxLength: 255
+        slug:
+          type: string
+          readOnly: true
+          pattern: ^[-a-zA-Z0-9_]+$
+        description:
+          type: string
+        logo:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        cover_image:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        business_type:
+          $ref: '#/components/schemas/BusinessTypeEnum'
+        contact_number:
+          type: string
+          maxLength: 15
+        whatsapp_number:
+          type: string
+          maxLength: 15
+        email:
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        address_line_1:
+          type: string
+          maxLength: 255
+        address_line_2:
+          type: string
+          maxLength: 255
+        city:
+          type: string
+          maxLength: 100
+        district:
+          type: string
+          maxLength: 100
+        state_code:
+          type: string
+          maxLength: 2
+        pincode:
+          type: string
+          maxLength: 6
+        latitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
+          nullable: true
+        longitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
+          nullable: true
+        verification_status:
+          allOf:
+          - $ref: '#/components/schemas/PharmacyVerificationStatusEnum'
+          readOnly: true
+        is_public:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - address_line_1
+      - city
+      - contact_number
+      - created_at
+      - district
+      - id
+      - pharmacy_name
+      - pincode
+      - slug
+      - state_code
+      - updated_at
+      - verification_status
+    PharmacyDocument:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        document_type:
+          $ref: '#/components/schemas/DocumentTypeEnum'
+        document_number:
+          type: string
+          maxLength: 100
+        issuing_authority:
+          type: string
+          maxLength: 255
+        issue_date:
+          type: string
+          format: date
+          nullable: true
+        expiry_date:
+          type: string
+          format: date
+          nullable: true
+        file_key:
+          type: string
+          maxLength: 500
+        verification_status:
+          allOf:
+          - $ref: '#/components/schemas/VerificationStatus3c8Enum'
+          readOnly: true
+        rejection_reason:
+          type: string
+          readOnly: true
+        verified_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - document_type
+      - file_key
+      - id
+      - rejection_reason
+      - updated_at
+      - verification_status
+      - verified_at
+    PharmacyInventory:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        medicine_variant:
+          type: string
+          format: uuid
+        variant:
+          allOf:
+          - $ref: '#/components/schemas/MedicineVariant'
+          readOnly: true
+        mrp:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        selling_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        purchase_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          nullable: true
+        discount_percentage:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        tax_category:
+          type: string
+          format: uuid
+        low_stock_threshold:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        is_active:
+          type: boolean
+        allow_public_display:
+          type: boolean
+        available_stock:
+          type: integer
+          readOnly: true
+        last_stock_updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - available_stock
+      - created_at
+      - id
+      - last_stock_updated_at
+      - medicine_variant
+      - mrp
+      - selling_price
+      - tax_category
+      - updated_at
+      - variant
+    PharmacyStaff:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        user:
+          type: string
+          format: uuid
+        user_email:
+          type: string
+          format: email
+          readOnly: true
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        is_active:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - role
+      - user
+      - user_email
+    PharmacySubscription:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        plan:
+          allOf:
+          - $ref: '#/components/schemas/SubscriptionPlan'
+          readOnly: true
+        billing_cycle:
+          $ref: '#/components/schemas/BillingCycleEnum'
+        status:
+          $ref: '#/components/schemas/PharmacySubscriptionStatusEnum'
+        start_date:
+          type: string
+          format: date-time
+          nullable: true
+        current_period_start:
+          type: string
+          format: date-time
+          nullable: true
+        current_period_end:
+          type: string
+          format: date-time
+          nullable: true
+        grace_period_end:
+          type: string
+          format: date-time
+          nullable: true
+        cancelled_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - billing_cycle
+      - created_at
+      - id
+      - plan
+    PharmacySubscriptionStatusEnum:
+      enum:
+      - pending
+      - trial
+      - active
+      - past_due
+      - cancelled
+      - expired
+      - suspended
+      type: string
+      description: |-
+        * `pending` - Pending
+        * `trial` - Trial
+        * `active` - Active
+        * `past_due` - Past Due
+        * `cancelled` - Cancelled
+        * `expired` - Expired
+        * `suspended` - Suspended
+    PharmacyVerificationStatusEnum:
+      enum:
+      - draft
+      - pending
+      - verified
+      - rejected
+      - suspended
+      type: string
+      description: |-
+        * `draft` - Draft
+        * `pending` - Pending Verification
+        * `verified` - Verified
+        * `rejected` - Rejected
+        * `suspended` - Suspended
+    RegisteredPharmacist:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        full_name:
+          type: string
+          maxLength: 255
+        registration_number:
+          type: string
+          maxLength: 100
+        registration_state:
+          type: string
+          maxLength: 2
+        qualification:
+          type: string
+          maxLength: 150
+        registration_valid_until:
+          type: string
+          format: date
+          nullable: true
+        verification_status:
+          allOf:
+          - $ref: '#/components/schemas/VerificationStatus3c8Enum'
+          readOnly: true
+        certificate_document:
+          type: string
+          format: uuid
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - full_name
+      - id
+      - qualification
+      - registration_number
+      - registration_state
+      - verification_status
+    RoleEnum:
+      enum:
+      - pharmacist
+      - inventory
+      - accountant
+      - employee
+      type: string
+      description: |-
+        * `pharmacist` - Pharmacist
+        * `inventory` - Inventory Manager
+        * `accountant` - Accountant
+        * `employee` - Employee
+    StockMovement:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        batch:
+          type: string
+          format: uuid
+        batch_number:
+          type: string
+          readOnly: true
+        movement_type:
+          $ref: '#/components/schemas/MovementTypeEnum'
+        quantity_change:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+        reference_type:
+          type: string
+          maxLength: 50
+        reference_id:
+          type: string
+          format: uuid
+          nullable: true
+        remarks:
+          type: string
+        performed_by_email:
+          type: string
+          format: email
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - batch
+      - batch_number
+      - created_at
+      - id
+      - movement_type
+      - performed_by_email
+      - quantity_change
+    SubscriptionPayment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        provider_payment_id:
+          type: string
+          maxLength: 255
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        currency:
+          type: string
+          maxLength: 3
+        status:
+          type: string
+          maxLength: 30
+        paid_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - amount
+      - created_at
+      - id
+      - provider_payment_id
+      - status
+    SubscriptionPlan:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 100
+        slug:
+          type: string
+          maxLength: 50
+          pattern: ^[-a-zA-Z0-9_]+$
+        description:
+          type: string
+        monthly_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        annual_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        max_medicines:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        max_staff:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        features: {}
+      required:
+      - annual_price
+      - id
+      - monthly_price
+      - name
+      - slug
+    TaxCategory:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        hsn_code:
+          type: string
+          maxLength: 10
+        description:
+          type: string
+          maxLength: 255
+        gst_rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        effective_from:
+          type: string
+          format: date
+        effective_until:
+          type: string
+          format: date
+          nullable: true
+        is_active:
+          type: boolean
+      required:
+      - description
+      - effective_from
+      - gst_rate
+      - hsn_code
+      - id
+    TokenObtainPair:
+      type: object
+      properties:
+        email:
+          type: string
+          writeOnly: true
+        password:
+          type: string
+          writeOnly: true
+        access:
+          type: string
+          readOnly: true
+        refresh:
+          type: string
+          readOnly: true
+      required:
+      - access
+      - email
+      - password
+      - refresh
+    TokenRefresh:
+      type: object
+      properties:
+        access:
+          type: string
+          readOnly: true
+        refresh:
+          type: string
+      required:
+      - access
+      - refresh
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        phone:
+          type: string
+          maxLength: 15
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        email_verified:
+          type: boolean
+          readOnly: true
+        phone_verified:
+          type: boolean
+          readOnly: true
+        is_platform_admin:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - email
+      - email_verified
+      - id
+      - is_platform_admin
+      - phone
+      - phone_verified
+    VerificationStatus3c8Enum:
+      enum:
+      - pending
+      - under_review
+      - verified
+      - rejected
+      - expired
+      type: string
+      description: |-
+        * `pending` - Pending
+        * `under_review` - Under Review
+        * `verified` - Verified
+        * `rejected` - Rejected
+        * `expired` - Expired
+  securitySchemes:
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
