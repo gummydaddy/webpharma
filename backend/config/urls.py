@@ -1,5 +1,6 @@
 from django.contrib import admin
 from django.http import JsonResponse
+from django.shortcuts import redirect
 from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
@@ -32,6 +33,10 @@ def health_check(_request):
     )
 
 
+def redirect_to_frontend(request):
+    return redirect("https://webpharmacy.socyfie.com")
+
+
 api_v1_patterns = [
     path("health/", health_check, name="health-check"),
     path("auth/", include("apps.accounts.urls")),
@@ -60,6 +65,7 @@ api_v1_patterns = [
 ]
 
 urlpatterns = [
+    path("", redirect_to_frontend, name="redirect-to-frontend"),
     path("admin/", admin.site.urls),
     path("api/v1/", include(api_v1_patterns)),
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
