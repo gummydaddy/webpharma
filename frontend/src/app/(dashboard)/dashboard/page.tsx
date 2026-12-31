@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { apiFetch } from "@/lib/api";
+import { getStoreUrl } from "@/lib/domains";
 import type { ApiEnvelope, InventoryItem, PharmacyProfile } from "@/types/api";
 
 export default function DashboardOverviewPage() {
@@ -66,8 +67,8 @@ export default function DashboardOverviewPage() {
           <p className="text-xs font-medium uppercase text-slate-500">Public Store</p>
           <p className="mt-2 text-sm font-semibold text-slate-900">
             {pharmacy?.is_public ? (
-              <Link href={`/store/${pharmacy.slug}`} className="text-teal-700 hover:underline">
-                /store/{pharmacy.slug}
+              <Link href={getStoreUrl(pharmacy.slug)} className="text-teal-700 hover:underline">
+                {getStoreUrl(pharmacy.slug)}
               </Link>
             ) : (
               "Not published yet"

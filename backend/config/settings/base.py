@@ -169,6 +169,10 @@ CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"
 CELERY_TIMEZONE = TIME_ZONE
 
+# Public storefront canonical host configuration
+PUBLIC_STORE_ROOT_DOMAIN = os.environ.get("PUBLIC_STORE_ROOT_DOMAIN", "")
+PUBLIC_STORE_BASE_URL = os.environ.get("PUBLIC_STORE_BASE_URL", "")
+
 # CORS
 CORS_ALLOWED_ORIGINS = [
     origin.strip()

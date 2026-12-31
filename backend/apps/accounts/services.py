@@ -4,23 +4,23 @@ from datetime import timedelta
 from django.contrib.auth.hashers import check_password, make_password
 from django.db import transaction
 from django.utils import timezone
-from django.utils.text import slugify
 
 from apps.accounts.models import OTPVerification, User
 from apps.audit.services import log_audit_event
 from apps.pharmacies.models import Pharmacy, PublicStoreSettings
+from apps.pharmacies.slugs import build_candidate, normalize_slug_base
 
 OTP_EXPIRY_MINUTES = 10
 MAX_OTP_ATTEMPTS = 5
 
 
 def _generate_unique_slug(name: str) -> str:
-    base = slugify(name) or "pharmacy"
-    candidate = base
+    base = normalize_slug_base(name)
     counter = 1
+    candidate = build_candidate(base, counter)
     while Pharmacy.all_objects.filter(slug=candidate).exists():
         counter += 1
-        candidate = f"{base}-{counter}"
+        candidate = build_candidate(base, counter)
     return candidate
 
 

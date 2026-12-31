@@ -28,7 +28,7 @@ class Pharmacy(UUIDModel, TimestampedModel, SoftDeleteModel):
         related_name="pharmacy",
     )
     pharmacy_name = models.CharField(max_length=255)
-    slug = models.SlugField(unique=True, max_length=255)
+    slug = models.SlugField(unique=True, max_length=63)
     description = models.TextField(blank=True)
     logo = models.URLField(blank=True)
     cover_image = models.URLField(blank=True)
@@ -65,6 +65,22 @@ class Pharmacy(UUIDModel, TimestampedModel, SoftDeleteModel):
 
     def __str__(self) -> str:
         return self.pharmacy_name
+
+    @property
+    def is_subdomain_slug_valid(self) -> bool:
+        from .slugs import is_valid_subdomain_slug
+
+        return is_valid_subdomain_slug(self.slug)
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+
+        from .slugs import is_valid_subdomain_slug
+
+        super().clean()
+        self.slug = (self.slug or "").strip().lower()
+        if self.is_public and not is_valid_subdomain_slug(self.slug):
+            raise ValidationError({"slug": "A public pharmacy slug must be a valid subdomain label."})
 
 
 class PharmacyOperatingHours(UUIDModel, models.Model):

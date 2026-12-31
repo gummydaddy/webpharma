@@ -1,11 +1,15 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { MapPin, Phone, ShieldCheck } from "lucide-react";
 import { SERVER_API_URL } from "@/lib/config";
+import { ROOT_DOMAIN } from "@/lib/domains";
 
 interface PublicStoreData {
   pharmacy_name: string;
   slug: string;
   description: string;
+  logo: string;
+  cover_image: string;
   city: string;
   district: string;
   state_code: string;
@@ -26,17 +30,44 @@ interface PublicMedicine {
   selling_price?: string;
 }
 
-async function getStoreData(slug: string) {
-  const [profileRes, medsRes] = await Promise.all([
-    fetch(`${SERVER_API_URL}/public/stores/${slug}/`, { cache: "no-store" }),
-    fetch(`${SERVER_API_URL}/public/stores/${slug}/medicines/`, { cache: "no-store" }),
-  ]);
+async function getStoreProfile(slug: string): Promise<PublicStoreData | null> {
+  const profileRes = await fetch(`${SERVER_API_URL}/public/stores/${slug}/`, { cache: "no-store" });
   if (!profileRes.ok) return null;
   const profileJson = await profileRes.json();
-  const medsJson = medsRes.ok ? await medsRes.json() : { data: [] };
+  return profileJson.data as PublicStoreData;
+}
+
+async function getStoreMedicines(slug: string): Promise<PublicMedicine[]> {
+  const medsRes = await fetch(`${SERVER_API_URL}/public/stores/${slug}/medicines/`, { cache: "no-store" });
+  if (!medsRes.ok) return [];
+  const medsJson = await medsRes.json();
+  return (medsJson.data || []) as PublicMedicine[];
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const profile = await getStoreProfile(slug);
+  if (!profile) {
+    return { title: "Store not found" };
+  }
+  const description =
+    profile.description || `${profile.pharmacy_name} public medicine storefront.`;
+  const canonical = ROOT_DOMAIN ? `https://${slug}.${ROOT_DOMAIN}/` : undefined;
   return {
-    profile: profileJson.data as PublicStoreData,
-    medicines: (medsJson.data || []) as PublicMedicine[],
+    title: profile.pharmacy_name,
+    description,
+    alternates: canonical ? { canonical } : undefined,
+    openGraph: {
+      title: profile.pharmacy_name,
+      description,
+      type: "website",
+      url: canonical,
+      images: profile.cover_image ? [profile.cover_image] : undefined,
+    },
   };
 }
 
@@ -46,10 +77,11 @@ export default async function PublicStorePage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const result = await getStoreData(slug);
-  if (!result) notFound();
-
-  const { profile, medicines } = result;
+  const [profile, medicines] = await Promise.all([
+    getStoreProfile(slug),
+    getStoreMedicines(slug),
+  ]);
+  if (!profile) notFound();
 
   return (
     <div className="min-h-screen bg-slate-50 px-6 py-12">

@@ -1,6 +1,7 @@
 from rest_framework import serializers
 
 from .models import Pharmacy, PharmacyHoliday, PharmacyOperatingHours, PharmacyStaff, PublicStoreSettings
+from .slugs import is_valid_subdomain_slug
 
 
 class PharmacySerializer(serializers.ModelSerializer):
@@ -31,6 +32,15 @@ class PharmacySerializer(serializers.ModelSerializer):
             "updated_at",
         )
         read_only_fields = ("id", "slug", "verification_status", "created_at", "updated_at")
+
+    def validate(self, attrs):
+        is_public = attrs.get("is_public", getattr(self.instance, "is_public", False))
+        slug = attrs.get("slug", getattr(self.instance, "slug", ""))
+        if is_public and not is_valid_subdomain_slug(slug):
+            raise serializers.ValidationError(
+                {"is_public": "This pharmacy's slug is not a valid subdomain label."}
+            )
+        return attrs
 
 
 class PharmacyLocationSerializer(serializers.ModelSerializer):

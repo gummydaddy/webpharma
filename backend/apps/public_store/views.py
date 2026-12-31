@@ -2,6 +2,7 @@ import io
 
 import qrcode
 import qrcode.image.svg
+from django.conf import settings
 from django.http import HttpResponse
 from rest_framework import generics
 from rest_framework.permissions import AllowAny
@@ -10,6 +11,17 @@ from rest_framework.views import APIView
 from apps.inventory.models import PharmacyInventory
 from apps.pharmacies.models import Pharmacy
 from common.responses import success_response
+
+
+def build_public_store_url(slug: str) -> str:
+    """Canonical public storefront URL, preferring a per-pharmacy subdomain."""
+    root_domain = (getattr(settings, "PUBLIC_STORE_ROOT_DOMAIN", "") or "").strip().strip(".").lower()
+    if root_domain:
+        return f"https://{slug}.{root_domain}/"
+    base_url = (getattr(settings, "PUBLIC_STORE_BASE_URL", "") or "").strip().rstrip("/")
+    if base_url:
+        return f"{base_url}/store/{slug}/"
+    return f"/store/{slug}/"
 
 
 class PublicStoreProfileView(APIView):
@@ -82,7 +94,7 @@ class PublicStoreQRCodeView(APIView):
 
     def get(self, request, slug: str):
         pharmacy = generics.get_object_or_404(Pharmacy, slug=slug, is_public=True)
-        store_url = f"https://webpharma.in/store/{pharmacy.slug}"
+        store_url = build_public_store_url(pharmacy.slug)
         img = qrcode.make(store_url, image_factory=qrcode.image.svg.SvgPathImage)
         buf = io.BytesIO()
         img.save(buf)
