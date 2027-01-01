@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   CreditCard,
+  Eye,
   FileCheck2,
   LayoutDashboard,
   LogOut,
@@ -17,6 +18,7 @@ const NAV_ITEMS = [
   { href: "/dashboard/catalogue", label: "Medicine Catalogue", icon: Pill },
   { href: "/dashboard/inventory", label: "Inventory", icon: Package },
   { href: "/dashboard/compliance", label: "Compliance", icon: FileCheck2 },
+  { href: "/dashboard/public-store", label: "Public Store", icon: Eye },
   { href: "/dashboard/subscription", label: "Subscription", icon: CreditCard },
 ];
 

@@ -67,11 +67,18 @@ export default function DashboardOverviewPage() {
           <p className="text-xs font-medium uppercase text-slate-500">Public Store</p>
           <p className="mt-2 text-sm font-semibold text-slate-900">
             {pharmacy?.is_public ? (
+<<<<<<< Updated upstream
               <Link href={getStoreUrl(pharmacy.slug)} className="text-teal-700 hover:underline">
                 {getStoreUrl(pharmacy.slug)}
+=======
+              <Link href="/dashboard/public-store" className="text-teal-700 hover:underline">
+                Manage public store →
+>>>>>>> Stashed changes
               </Link>
             ) : (
-              "Not published yet"
+              <Link href="/dashboard/public-store" className="text-teal-700 hover:underline">
+                Set up public store →
+              </Link>
             )}
           </p>
         </div>

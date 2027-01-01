@@ -130,6 +130,7 @@ Vercel/DNS:
 
 If `socyfie.com` DNS remains on Cloudflare, follow Vercel's external-DNS wildcard instructions; do not assume wildcard TLS will issue automatically.
 
+<<<<<<< Updated upstream
 ## 5. Validation
 
 - `backend/.venv/bin/python backend/manage.py check`
@@ -166,3 +167,113 @@ With `NEXT_PUBLIC_ROOT_DOMAIN=localhost`, this should render the store page for 
 - Keeping auth and dashboard on the principal host avoids cookie and redirect complications.
 - The main-domain `/store/<slug>` route should remain available until the wildcard and redirects are verified.
 - Out of scope: user-selected vanity subdomains, custom pharmacy domains, multi-page pharmacy websites/CMS, and authentication model changes.
+=======
+- The frontend has no refresh-token flow; access tokens expire after 30 minutes. Add a Vercel refresh route or extend the lifetime as a temporary workaround.
+- Render free services may sleep; use an always-on plan for reliable API calls.
+- Add WhiteNoise if Django admin static files are needed in production.
+- `backend/requirements/production.txt` currently includes development/test dependencies; clean it to production-only dependencies.
+
+Frontend (Vercel)
+
+# Host-based routing (middleware + getStoreUrl + canonical metadata)
+
+NEXT_PUBLIC_ROOT_DOMAIN=webpharmacy.socyfie.com
+
+# Canonical app URL (dashboard, login, register, admin)
+
+NEXT_PUBLIC_APP_URL=<https://webpharmacy.socyfie.com>
+
+# Existing API wiring — keep pointing at the Render backend
+
+NEXT_PUBLIC_API_URL=https://<your-render-backend-host>/api/v1
+INTERNAL_API_URL=https://<your-render-backend-host>/api/v1
+
+Notes:
+
+NEXT_PUBLIC_ROOT_DOMAIN is inlined at build time, so you must redeploy after changing it.
+Leave NEXT_PUBLIC_ROOT_DOMAIN unset for the safe rollout stage; the middleware then no-ops and /store/<slug> keeps working.
+NEXT_PUBLIC_APP_URL is not read by the current middleware (subdomain app-route redirects derive the main host from NEXT_PUBLIC_ROOT_DOMAIN), but it matches the plan and should be set for consistency.
+
+Backend (Render)
+
+# Canonical storefront host (QR code and future links)
+
+PUBLIC_STORE_ROOT_DOMAIN=webpharmacy.socyfie.com
+PUBLIC_STORE_BASE_URL=<https://webpharmacy.socyfie.com>
+
+# Already required — ensure the main frontend origin is allowed
+
+CORS_ALLOWED_ORIGINS=<https://webpharmacy.socyfie.com>
+
+# Django host allowlist must include the main host and wildcard subdomains if the backend is ever reached directly
+
+DJANGO_ALLOWED_HOSTS=webpharmacy.socyfie.com,.webpharmacy.socyfie.com
+
+Notes:
+
+PUBLIC_STORE_ROOT_DOMAIN takes precedence: QR codes become https://<slug>.webpharmacy.socyfie.com/.
+If PUBLIC_STORE_ROOT_DOMAIN is empty, the QR falls back to <https://webpharmacy.socyfie.com/store/><slug>/ (via PUBLIC_STORE_BASE_URL).
+The backend does not need per-subdomain CORS entries for browser API calls because the frontend proxies them same-origin (the api/proxy route); keep CORS_ALLOWED_ORIGINS covering the main origin.
+
+Rollout reminder
+Deploy backend with the new vars and run migrate (the 0002_normalize_slug_and_shrink migration normalizes pre-existing invalid/reserved slugs).
+Deploy frontend without NEXT_PUBLIC_ROOT_DOMAIN first; verify /store/<slug> still works.
+Add the Vercel wildcard domain *.webpharmacy.socyfie.com, the*.webpharmacy DNS record, and DNS-01 cert validation.
+Set NEXT_PUBLIC_ROOT_DOMAIN on the frontend and redeploy; verify the main-domain /store/<slug> → subdomain 308 redirect and a live pharmacy host.
+Note: .env.example already contains placeholders for PUBLIC_STORE_ROOT_DOMAIN, PUBLIC_STORE_BASE_URL, NEXT_PUBLIC_ROOT_DOMAIN, and NEXT_PUBLIC_APP_URL.
+
+These three items are the one-time infrastructure setup that makes https://<slug>.webpharmacy.socyfie.com actually resolve and serve a valid TLS certificate. None of it is code you write — it's dashboard + DNS configuration. Here's what each means and how to do it.
+
+What each piece means
+Add *.webpharmacy.socyfie.com as a Vercel domain Tells Vercel "this deployment should answer for any single-label subdomain under webpharmacy.socyfie.com" (e.g. city-medical.webpharmacy.socyfie.com). Without it, Vercel returns a 404 for unknown subdomains.
+*.webpharmacy DNS record Tells the internet's DNS where to send those subdomains. This is a wildcard CNAME. Because your zone is socyfie.com, the record name is literally *.webpharmacy (i.e.*.webpharmacy.socyfie.com) pointing to Vercel's DNS target, normally cname.vercel-dns.com (Vercel shows the exact value).
+DNS-01 certificate validation Let's Encrypt cannot auto-issue a wildcard certificate via the normal HTTP check (there's no single HTTP path that proves ownership of every subdomain). It must verify via a DNS TXT record (_acme-challenge...). Vercel needs permission to place that record on your DNS. There are two ways to grant that:
+Use Vercel nameservers for the zone (Vercel manages all DNS, certs auto-issue and auto-renew).
+Keep your own DNS and delegate only_acme-challenge to Vercel.
+Important: the wildcard covers *.webpharmacy.socyfie.com but not the bare host webpharmacy.socyfie.com — you keep that as a normal domain entry too (it already exists). It also only matches one label (a.b.webpharmacy... does not match).
+
+Step-by-step: Vercel side
+Open the Vercel project → Settings → Domains.
+Confirm webpharmacy.socyfie.com is already there.
+Click Add, enter *.webpharmacy.socyfie.com, save.
+Vercel will then show the DNS records it wants — typically:
+a CNAME for*.webpharmacy → cname.vercel-dns.com
+an _acme-challenge record/instruction for the wildcard cert.
+Follow whatever exact values Vercel displays (they are authoritative).
+Step-by-step: DNS side
+You need to know where socyfie.com's DNS is hosted (Cloudflare? your registrar? Vercel?).
+
+Option A — Move the zone to Vercel nameservers (simplest, automatic cert rotation)
+In Vercel → Domains you'll see two nameservers (e.g. ns1.vercel-dns.com, ns2.vercel-dns.com).
+At your registrar, set socyfie.com's nameservers to those.
+Add the existing records Vercel needs (or use Vercel's import tool, which copies existing records).
+Vercel now controls the zone and will issue + renew the wildcard cert automatically.
+Remove the old DNS provider's records to avoid conflicts.
+Option B — Keep your DNS (e.g. Cloudflare) and delegate validation
+
+At the DNS provider for socyfie.com:
+
+Add traffic record:
+Type: CNAME
+Name: *.webpharmacy
+Target: cname.vercel-dns.com
+
+Keep webpharmacy → cname.vercel-dns.com too (your existing main domain record).
+
+Add the ACME delegation so Vercel can do DNS-01:
+Type: CNAME
+Name: _acme-challenge.webpharmacy
+Target: <the validation target Vercel shows for the wildcard>
+
+(Follow the exact record Vercel's Domains screen provides. Some setups use an NS delegation to Vercel nameservers instead of a CNAME — use whatever Vercel instructs.)
+If you're on Cloudflare: set both records to DNS only (grey cloud, proxy OFF). Cloudflare's proxy does not play well with Vercel wildcard cert validation.
+Verify it worked
+
+In the Vercel Domains screen, both webpharmacy.socyfie.com and *.webpharmacy.socyfie.com should show Valid Certificate.
+
+Order relative to the code changes
+First deploy the backend migration + QR config, and the frontend with NEXT_PUBLIC_ROOT_DOMAIN unset (so /store/<slug> keeps working).
+Do the DNS + wildcard cert setup above.
+Then set NEXT_PUBLIC_ROOT_DOMAIN=webpharmacy.socyfie.com (and backend PUBLIC_STORE_ROOT_DOMAIN) and redeploy.
+Test one pharmacy end-to-end before announcing subdomain URLs.
+>>>>>>> Stashed changes

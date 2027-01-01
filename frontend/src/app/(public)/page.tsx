@@ -43,6 +43,9 @@ export default function HomePage() {
             WebPharma
           </Link>
           <nav className="flex items-center gap-6 text-sm font-medium text-slate-600">
+            <Link href="/pharmacies" className="hover:text-slate-900">
+              Find Pharmacies
+            </Link>
             <Link href="/pricing" className="hover:text-slate-900">
               Pricing
             </Link>
