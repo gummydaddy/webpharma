@@ -4,10 +4,7 @@ import math
 import qrcode
 import qrcode.image.svg
 from django.conf import settings
-<<<<<<< Updated upstream
-=======
 from django.db.models import Q
->>>>>>> Stashed changes
 from django.http import HttpResponse
 from rest_framework import generics, status
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -166,17 +163,6 @@ class PublicStoreListView(APIView):
         )
 
 
-def build_public_store_url(slug: str) -> str:
-    """Canonical public storefront URL, preferring a per-pharmacy subdomain."""
-    root_domain = (getattr(settings, "PUBLIC_STORE_ROOT_DOMAIN", "") or "").strip().strip(".").lower()
-    if root_domain:
-        return f"https://{slug}.{root_domain}/"
-    base_url = (getattr(settings, "PUBLIC_STORE_BASE_URL", "") or "").strip().rstrip("/")
-    if base_url:
-        return f"{base_url}/store/{slug}/"
-    return f"/store/{slug}/"
-
-
 class PublicStoreProfileView(APIView):
     """Public pharmacy storefront — never exposes purchase price or private legal documents."""
 
@@ -238,15 +224,12 @@ class PublicStoreQRCodeView(APIView):
     def get(self, request, slug: str):
         pharmacy = generics.get_object_or_404(Pharmacy, slug=slug, is_public=True)
         store_url = build_public_store_url(pharmacy.slug)
-<<<<<<< Updated upstream
-=======
         fmt = request.query_params.get("format", "svg").lower()
         if fmt == "png":
             img = qrcode.make(store_url)
             buf = io.BytesIO()
             img.save(buf, format="PNG")
             return HttpResponse(buf.getvalue(), content_type="image/png")
->>>>>>> Stashed changes
         img = qrcode.make(store_url, image_factory=qrcode.image.svg.SvgPathImage)
         buf = io.BytesIO()
         img.save(buf)

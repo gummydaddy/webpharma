@@ -3,10 +3,7 @@ import { notFound } from "next/navigation";
 import { MapPin, Phone, ShieldCheck, Clock, Mail, Navigation, MessageSquare, Share2, ExternalLink } from "lucide-react";
 import { SERVER_API_URL } from "@/lib/config";
 import { ROOT_DOMAIN } from "@/lib/domains";
-<<<<<<< Updated upstream
-=======
 import { QRCodeDisplay } from "@/components/ui/QRCodeDisplay";
->>>>>>> Stashed changes
 
 interface OperatingHour {
   weekday: number;
@@ -30,15 +27,12 @@ interface PublicStoreProfile {
   description: string;
   logo: string;
   cover_image: string;
-<<<<<<< Updated upstream
-=======
   business_type: string;
   contact_number: string | null;
   whatsapp_number: string | null;
   email: string | null;
   address_line_1: string;
   address_line_2: string | null;
->>>>>>> Stashed changes
   city: string;
   district: string;
   state_code: string;
@@ -63,13 +57,6 @@ interface PublicMedicine {
   selling_price?: string;
 }
 
-<<<<<<< Updated upstream
-async function getStoreProfile(slug: string): Promise<PublicStoreData | null> {
-  const profileRes = await fetch(`${SERVER_API_URL}/public/stores/${slug}/`, { cache: "no-store" });
-  if (!profileRes.ok) return null;
-  const profileJson = await profileRes.json();
-  return profileJson.data as PublicStoreData;
-=======
 const WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
 function formatTime(timeStr: string | null): string {
@@ -86,7 +73,6 @@ async function getStoreProfile(slug: string): Promise<PublicStoreProfile | null>
   if (!profileRes.ok) return null;
   const profileJson = await profileRes.json();
   return profileJson.data as PublicStoreProfile;
->>>>>>> Stashed changes
 }
 
 async function getStoreMedicines(slug: string): Promise<PublicMedicine[]> {
@@ -96,8 +82,6 @@ async function getStoreMedicines(slug: string): Promise<PublicMedicine[]> {
   return (medsJson.data || []) as PublicMedicine[];
 }
 
-<<<<<<< Updated upstream
-=======
 function getDirectionsUrl(latitude: number | null, longitude: number | null, label?: string): string | null {
   if (latitude === null || longitude === null) return null;
   const dest = `${latitude},${longitude}`;
@@ -113,7 +97,6 @@ function getWhatsAppUrl(phone: string): string {
   return `https://wa.me/${phone.replace(/[\s\-+]/g, "")}`;
 }
 
->>>>>>> Stashed changes
 export async function generateMetadata({
   params,
 }: {
@@ -124,12 +107,7 @@ export async function generateMetadata({
   if (!profile) {
     return { title: "Store not found" };
   }
-<<<<<<< Updated upstream
-  const description =
-    profile.description || `${profile.pharmacy_name} public medicine storefront.`;
-=======
   const description = profile.description || `${profile.pharmacy_name} public medicine storefront.`;
->>>>>>> Stashed changes
   const canonical = ROOT_DOMAIN ? `https://${slug}.${ROOT_DOMAIN}/` : undefined;
   return {
     title: profile.pharmacy_name,
@@ -142,8 +120,6 @@ export async function generateMetadata({
       url: canonical,
       images: profile.cover_image ? [profile.cover_image] : undefined,
     },
-<<<<<<< Updated upstream
-=======
     other: {
       "business:contact_data:street_address": profile.address_line_1,
       "business:contact_data:locality": profile.city,
@@ -151,7 +127,6 @@ export async function generateMetadata({
       "business:contact_data:postal_code": profile.pincode,
       "business:contact_data:country_name": "India",
     },
->>>>>>> Stashed changes
   };
 }
 
@@ -166,8 +141,6 @@ export default async function PublicStorePage({
     getStoreMedicines(slug),
   ]);
   if (!profile) notFound();
-<<<<<<< Updated upstream
-=======
 
   const settings = profile.public_settings || {
     show_operating_hours: true,
@@ -178,7 +151,6 @@ export default async function PublicStorePage({
   };
 
   const directionsUrl = getDirectionsUrl(profile.latitude, profile.longitude, profile.pharmacy_name);
->>>>>>> Stashed changes
 
   return (
     <div className="min-h-screen bg-slate-50">
