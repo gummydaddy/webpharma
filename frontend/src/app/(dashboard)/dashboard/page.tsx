@@ -67,9 +67,14 @@ export default function DashboardOverviewPage() {
           <p className="text-xs font-medium uppercase text-slate-500">Public Store</p>
           <p className="mt-2 text-sm font-semibold text-slate-900">
             {pharmacy?.is_public ? (
-              <Link href="/dashboard/public-store" className="text-teal-700 hover:underline">
-                Manage public store →
-              </Link>
+              <>
+                <a href={getStoreUrl(pharmacy.slug)} target="_blank" rel="noopener noreferrer" className="text-teal-700 hover:underline mr-3">
+                  View store →
+                </a>
+                <Link href="/dashboard/public-store" className="text-teal-700 hover:underline">
+                  Manage
+                </Link>
+              </>
             ) : (
               <Link href="/dashboard/public-store" className="text-teal-700 hover:underline">
                 Set up public store →
