@@ -100,6 +100,12 @@ def approve_submission(
                 defaults={"name": norm["manufacturer"], "country": "India"},
             )
         category = MedicineCategory.objects.filter(is_active=True).first()
+        if category is None:
+            category = MedicineCategory.objects.create(
+                name="General",
+                slug="general",
+                is_active=True,
+            )
         medicine = Medicine.objects.create(
             brand_name=norm.get("brand_name", ""),
             generic_name=norm.get("generic_name") or norm.get("brand_name") or "Unknown",

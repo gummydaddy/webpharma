@@ -131,6 +131,7 @@ Vercel/DNS:
 If `socyfie.com` DNS remains on Cloudflare, follow Vercel's external-DNS wildcard instructions; do not assume wildcard TLS will issue automatically.
 
 <<<<<<< Updated upstream
+
 ## 5. Validation
 
 - `backend/.venv/bin/python backend/manage.py check`
